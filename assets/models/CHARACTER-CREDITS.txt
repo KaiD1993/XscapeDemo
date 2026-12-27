@@ -1,0 +1,16 @@
+XSCAPE 3D character assets – private development build
+
+scpcb__legacy_mobile_task_force.glb: supplied by the user, unmodified binary.
+Source: https://sketchfab.com/3d-models/scpcb-legacy-mobile-task-force-0202975df86f4c88a654516e464c245f
+Uploader ThatJamGuy; model, textures, animations credited by uploader to
+Undertow Games / Third Subdivision Studio. Listed license CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). The original rights chain
+has not been independently verified. Confirm before public distribution.
+
+ww2_prison_guard.glb: user-supplied, unmodified binary.
+police-intro.glb: generated from user-supplied police_3d_model.glb geometry and
+base color; new simplified cinematic skeleton and animation clips.
+michael-intro.glb: generated from user-supplied MJ+2025 OBJ and texture set;
+new simplified cinematic skeleton and orange coverall with pocket/zip details.
+Preserve all source files; confirm the licenses of these three source models
+before publication. No public release performed.

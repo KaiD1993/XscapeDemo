@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-edition="demo">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XSCAPE – Demo | Kai Makes Music</title>
+<link rel="stylesheet" href="game.css?v=42">
+<script src="demo-mode.js" defer></script>
+<script src="levels.js?v=35" defer></script>
+<script src="engine.js?v=37" defer></script>
+<script src="sd-art.js?v=3" defer></script>
+<script src="cell6.js?v=8" defer></script>
+<script src="silent-escape.js?v=25" defer></script>
+<script src="stair-character.js?v=1" defer></script>
+<script src="fp-motion.js?v=2" defer></script>
+<script src="lockdown.js?v=16" defer></script>
+<script src="guard-models.js?v=8" defer></script>
+<script src="stairwell.js?v=37" defer></script>
+<script src="office-3d.js?v=4" defer></script>
+<script src="service-wing.js?v=6" defer></script>
+<script src="cell6-fp.js?v=7" defer></script>
+<script src="air-escape.js?v=10" defer></script>
+<script src="art-frames.js?v=34" defer></script>
+<script src="extra-poses.js" defer></script><script src="view.js?v=45" defer></script>
+<script src="audio-files.js?v=39" defer></script>
+<script src="audio.js?v=58" defer></script>
+<script src="campaign.js?v=1" defer></script>
+<script src="game.js?v=64" defer></script>
+<script src="fullscreen.js?v=32" defer></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#101323"></head>
+<body>
+<main class="cabinet">
+  <header class="top"><button id="help" class="help-trigger" data-level-help aria-label="Level instructions" aria-haspopup="dialog" aria-controls="level-help" aria-expanded="false" title="Level instructions (?)" disabled>?</button><a class="brand" href="https://kaimakesmusic.de" target="_blank" rel="noopener"><span>KAI</span> <span>MAKES</span> <span>MUSIC</span></a><span class="serial">XSCAPE / DEMO</span></header>
+  <div class="play-area">
+    <div class="touch left-pad" aria-label="Movement">
+      <button id="help-landscape" class="help-trigger" data-level-help aria-label="Level instructions" aria-haspopup="dialog" aria-controls="level-help" aria-expanded="false" title="Level instructions" disabled>?</button>
+      <button data-key="up" aria-label="Up">▲</button>
+      <button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button>
+      <button data-key="down" aria-label="Down">▼</button>
+    </div>
+    <div class="screen">
+      <canvas id="screen" width="1280" height="720" aria-label="Xscape game screen"></canvas>
+      <button id="skip-intro" type="button" hidden aria-label="Skip opening sequence">SKIP INTRO</button>
+      <div class="overlay" id="overlay" role="dialog" aria-modal="false">
+        <div class="panel">
+          <p class="overline" id="overline">CHICAGO / 2002 · DEMO</p>
+          <h1 id="heading">XSCAPE</h1>
+          <p id="description">Escape. Uncover the truth.</p>
+          <div class="actions" id="actions"><button id="primary">START DEMO</button><button id="secondary" hidden>NEW GAME</button></div>
+          <button class="audio-menu-link" id="audio-menu" hidden>SETTINGS</button>
+        </div>
+      </div>
+    </div>
+    <div class="touch right-pad" aria-label="Action">
+      <button data-key="crouch" aria-label="Sneak" hidden>SNEAK</button>
+      <button data-key="jump" aria-label="Jump or fly up">JUMP</button>
+      <button data-key="punch" aria-label="Punch" hidden>PUNCH</button><button data-key="kick" aria-label="Kick" hidden>KICK</button><button data-key="talk" aria-label="Ask guard to open door" hidden>TALK</button>
+      <button data-key="weaponCycle" aria-label="Switch weapon" hidden>WEAPON</button><button data-key="use" aria-label="Use or activate terminal">USE</button>
+      <button id="quickpause" aria-label="Pause game">Ⅱ</button>
+    </div>
+  </div>
+  <footer class="deck">
+    <div class="grill" aria-hidden="true"></div><button data-key="pose" aria-label="Dance pose, keyboard V">POSE</button><button id="pause" aria-label="Pause or resume">PAUSE</button>
+    <output id="status">SYSTEM READY</output>
+    <button id="sound" aria-haspopup="dialog" aria-expanded="false">AUDIO ON</button>
+    <button id="fullscreen" aria-label="Enter fullscreen" aria-pressed="false" title="Fullscreen (F)">FULLSCREEN</button><button id="menu">MENU</button><div class="grill" aria-hidden="true"></div>
+  </footer>
+  <div class="keyboard">ARROWS / WASD &nbsp;·&nbsp; SPACE: JUMP &nbsp;·&nbsp; DOWN: CROUCH &nbsp;·&nbsp; E: USE &nbsp;·&nbsp; P: PAUSE</div>
+  <p class="rotate">ROTATE TO LANDSCAPE FOR A LARGER GAME SCREEN</p>
+</main>
+<div class="overlay audio-overlay" id="audio-settings" role="dialog" aria-modal="true" aria-labelledby="audio-heading" hidden>
+  <div class="panel audio-panel">
+    <h2 id="audio-heading">SETTINGS</h2>
+    <div class="audio-options">
+      <div class="audio-row"><label id="label-master" for="volume-master">ALL SOUND</label><button type="button" class="audio-switch" data-audio="master" aria-labelledby="label-master" aria-pressed="true"><span>ON</span></button><input id="volume-master" type="range" min="0" max="100" step="1" value="100" data-volume="master" aria-label="ALL SOUND volume"><span class="volume-value" data-volume-value="master">100%</span></div>
+      <div class="audio-row"><label id="label-music" for="volume-music">MUSIC</label><button type="button" class="audio-switch" data-audio="music" aria-labelledby="label-music" aria-pressed="true"><span>ON</span></button><input id="volume-music" type="range" min="0" max="100" step="1" value="26" data-volume="music" aria-label="MUSIC volume"><span class="volume-value" data-volume-value="music">26%</span></div>
+      <div class="audio-row"><label id="label-effects" for="volume-effects">SOUND EFFECTS</label><button type="button" class="audio-switch" data-audio="effects" aria-labelledby="label-effects" aria-pressed="true"><span>ON</span></button><input id="volume-effects" type="range" min="0" max="100" step="1" value="100" data-volume="effects" aria-label="SOUND EFFECTS volume"><span class="volume-value" data-volume-value="effects">100%</span></div>
+      <div class="audio-row"><label id="label-ambient" for="volume-ambient">AMBIENCE</label><span class="audio-switch-spacer"></span><input id="volume-ambient" type="range" min="0" max="100" step="1" value="30" data-volume="ambient" aria-label="AMBIENCE volume"><span class="volume-value" data-volume-value="ambient">30%</span></div>
+      <div class="audio-row"><label id="label-voice" for="volume-voice">VOICES</label><span class="audio-switch-spacer"></span><input id="volume-voice" type="range" min="0" max="100" step="1" value="100" data-volume="voice" aria-label="VOICES volume"><span class="volume-value" data-volume-value="voice">100%</span></div>
+    </div>
+    <div class="audio-row"><label for="mouse-sensitivity" style="grid-column:span 2">MOUSE SENSITIVITY</label><input id="mouse-sensitivity" type="range" min="25" max="300" step="5" value="140"><output class="volume-value" id="mouse-value" for="mouse-sensitivity">140%</output></div>
+    <div class="audio-row"><label for="game-brightness" style="grid-column:span 2">BRIGHTNESS</label><input id="game-brightness" type="range" min="65" max="160" step="5" value="100"><output class="volume-value" id="brightness-value" for="game-brightness">100%</output></div>
+    <div class="audio-row"><label id="label-room">ROOM EFFECT</label><button type="button" class="audio-switch" data-audio="room" aria-labelledby="label-room" aria-pressed="true"><span>ON</span></button></div>
+    <details style="font:14px VT323,monospace;text-align:left;color:#c5cdd1;margin:8px 0"><summary>3D MODEL CREDITS</summary><p style="margin:5px 0">Legacy Mobile Task Force: Undertow Games / Third Subdivision Studio; shared by ThatJamGuy, <a href="https://sketchfab.com/3d-models/scpcb-legacy-mobile-task-force-0202975df86f4c88a654516e464c245f" target="_blank" rel="noopener" style="color:#e5c46e">source model</a> (listed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#e5c46e">CC BY 4.0</a>). User-supplied police, baton and Michael models; cinematic rig and coverall adapted in XSCAPE.</p></details>
+    <div class="actions"><button id="audio-back" type="button">BACK</button></div>
+  </div>
+</div>
+<div class="help-overlay" id="level-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="panel help-panel">
+    <div class="help-header">
+      <p class="overline" id="help-overline">LEVEL INSTRUCTIONS</p>
+      <h2 id="help-title"></h2>
+    </div>
+    <div class="help-body" id="help-body" tabindex="0">
+      <p id="help-goal"></p>
+      <ol id="help-steps"></ol>
+      <p id="help-progress"></p>
+    </div>
+    <div class="help-footer"><span id="help-status">GAME PAUSED</span><button id="help-close" type="button">RESUME GAME</button></div>
+  </div>
+</div>
+</body>
+</html>

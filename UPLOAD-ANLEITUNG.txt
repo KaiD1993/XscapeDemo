@@ -1,0 +1,10 @@
+XSCAPE – DEMO (720p)
+
+1. ZIP entpacken.
+2. Den INHALT des Ordners XSCAPE-Demo in einen eigenen Ordner auf deinem Webserver laden.
+3. index.html ist der Startpunkt (HTTPS empfohlen). Alle relativen Ordner unverändert behalten.
+4. An Besucher nur die URL zum Demo-Ordner weitergeben. WebGL 2 und ein moderner Browser sind erforderlich.
+
+Enthalten: CELL 6, SILENT ESCAPE, LOCKDOWN. Der Ausgang zu Maintenance beendet die Demo. Kein Level-Select, keine Testlinks; getrennte Spielstände und Audioeinstellungen.
+
+Vor öffentlicher Veröffentlichung: Die Nutzungsrechte an den bereitgestellten Charaktermodellen, Tonaufnahmen, Musik, Namen und sonstigen Fremdmaterialien prüfen. Die vorhandenen Attributionen befinden sich in assets/models/CHARACTER-CREDITS.txt und assets/stairwell/ATTRIBUTION.txt, die SIL-Fontlizenz in assets/VT323-OFL.txt.

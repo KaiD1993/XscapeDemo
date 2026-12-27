@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "description": "Native-resolution transparent cutouts; alpha normalized at 185 as in game atlas; no resampling. Background plates remain in parent folder.",
+  "frames": {
+    "guard-speak": {
+      "file": "sprites/guard-speak.png",
+      "width": 293,
+      "height": 406,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 86,
+        "y": 18,
+        "width": 293,
+        "height": 406
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "transparentPixels": 65658
+    },
+    "guard-turn": {
+      "file": "sprites/guard-turn.png",
+      "width": 245,
+      "height": 404,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 525,
+        "y": 20,
+        "width": 245,
+        "height": 404
+      },
+      "cell": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "transparentPixels": 41517
+    },
+    "guard-walk": {
+      "file": "sprites/guard-walk.png",
+      "width": 264,
+      "height": 403,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 974,
+        "y": 21,
+        "width": 264,
+        "height": 403
+      },
+      "cell": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "transparentPixels": 53355
+    },
+    "guard-walk-away": {
+      "file": "sprites/guard-walk-away.png",
+      "width": 230,
+      "height": 405,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 1457,
+        "y": 19,
+        "width": 230,
+        "height": 405
+      },
+      "cell": {
+        "x": 1331,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "transparentPixels": 41987
+    },
+    "guard-reach": {
+      "file": "sprites/guard-reach.png",
+      "width": 301,
+      "height": 408,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 86,
+        "y": 461,
+        "width": 301,
+        "height": 408
+      },
+      "cell": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "transparentPixels": 68420
+    },
+    "guard-close-door": {
+      "file": "sprites/guard-close-door.png",
+      "width": 243,
+      "height": 405,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 561,
+        "y": 464,
+        "width": 243,
+        "height": 405
+      },
+      "cell": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "transparentPixels": 49295
+    },
+    "guard-lock-door": {
+      "file": "sprites/guard-lock-door.png",
+      "width": 254,
+      "height": 406,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 985,
+        "y": 463,
+        "width": 254,
+        "height": 406
+      },
+      "cell": {
+        "x": 887,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "transparentPixels": 53233
+    },
+    "guard-key-lowered": {
+      "file": "sprites/guard-key-lowered.png",
+      "width": 177,
+      "height": 408,
+      "source": "guard-door-actions-transparent.png",
+      "sourceRect": {
+        "x": 1440,
+        "y": 461,
+        "width": 177,
+        "height": 408
+      },
+      "cell": {
+        "x": 1331,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "transparentPixels": 25346
+    },
+    "mj-sleep": {
+      "file": "sprites/mj-sleep.png",
+      "width": 354,
+      "height": 106,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 36,
+        "y": 213,
+        "width": 354,
+        "height": 106
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "width": 418,
+        "height": 362
+      },
+      "transparentPixels": 15299
+    },
+    "mj-sit-up": {
+      "file": "sprites/mj-sit-up.png",
+      "width": 236,
+      "height": 194,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 453,
+        "y": 125,
+        "width": 236,
+        "height": 194
+      },
+      "cell": {
+        "x": 418,
+        "y": 0,
+        "width": 306,
+        "height": 362
+      },
+      "transparentPixels": 23045
+    },
+    "mj-rise": {
+      "file": "sprites/mj-rise.png",
+      "width": 180,
+      "height": 218,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 835,
+        "y": 101,
+        "width": 180,
+        "height": 218
+      },
+      "cell": {
+        "x": 724,
+        "y": 0,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 17264
+    },
+    "mj-stand": {
+      "file": "sprites/mj-stand.png",
+      "width": 131,
+      "height": 292,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 1201,
+        "y": 27,
+        "width": 131,
+        "height": 292
+      },
+      "cell": {
+        "x": 1086,
+        "y": 0,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 14464
+    },
+    "mj-inspect": {
+      "file": "sprites/mj-inspect.png",
+      "width": 156,
+      "height": 291,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 119,
+        "y": 394,
+        "width": 156,
+        "height": 291
+      },
+      "cell": {
+        "x": 0,
+        "y": 362,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 21147
+    },
+    "mj-kneel": {
+      "file": "sprites/mj-kneel.png",
+      "width": 223,
+      "height": 193,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 431,
+        "y": 492,
+        "width": 223,
+        "height": 193
+      },
+      "cell": {
+        "x": 362,
+        "y": 362,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 17975
+    },
+    "mj-push-bed-1": {
+      "file": "sprites/mj-push-bed-1.png",
+      "width": 245,
+      "height": 254,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 776,
+        "y": 431,
+        "width": 245,
+        "height": 254
+      },
+      "cell": {
+        "x": 724,
+        "y": 362,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 38215
+    },
+    "mj-push-bed-2": {
+      "file": "sprites/mj-push-bed-2.png",
+      "width": 249,
+      "height": 265,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 1144,
+        "y": 420,
+        "width": 249,
+        "height": 265
+      },
+      "cell": {
+        "x": 1086,
+        "y": 362,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 41613
+    },
+    "mj-spoon": {
+      "file": "sprites/mj-spoon.png",
+      "width": 188,
+      "height": 235,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 90,
+        "y": 801,
+        "width": 188,
+        "height": 235
+      },
+      "cell": {
+        "x": 0,
+        "y": 724,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 20365
+    },
+    "mj-pry-vent": {
+      "file": "sprites/mj-pry-vent.png",
+      "width": 246,
+      "height": 196,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 398,
+        "y": 839,
+        "width": 246,
+        "height": 196
+      },
+      "cell": {
+        "x": 362,
+        "y": 724,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 24398
+    },
+    "mj-crawl-1": {
+      "file": "sprites/mj-crawl-1.png",
+      "width": 270,
+      "height": 165,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 746,
+        "y": 869,
+        "width": 270,
+        "height": 165
+      },
+      "cell": {
+        "x": 724,
+        "y": 724,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 21403
+    },
+    "mj-crawl-2": {
+      "file": "sprites/mj-crawl-2.png",
+      "width": 281,
+      "height": 155,
+      "source": "prisoner-cell-actions-transparent.png",
+      "sourceRect": {
+        "x": 1111,
+        "y": 877,
+        "width": 281,
+        "height": 155
+      },
+      "cell": {
+        "x": 1086,
+        "y": 724,
+        "width": 362,
+        "height": 362
+      },
+      "transparentPixels": 19606
+    },
+    "mj-back": {
+      "file": "sprites/mj-back.png",
+      "width": 231,
+      "height": 602,
+      "source": "prisoner-rear-views-transparent.png",
+      "sourceRect": {
+        "x": 157,
+        "y": 61,
+        "width": 231,
+        "height": 602
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "transparentPixels": 45874
+    },
+    "mj-back-look-right": {
+      "file": "sprites/mj-back-look-right.png",
+      "width": 223,
+      "height": 602,
+      "source": "prisoner-rear-views-transparent.png",
+      "sourceRect": {
+        "x": 697,
+        "y": 61,
+        "width": 223,
+        "height": 602
+      },
+      "cell": {
+        "x": 543,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "transparentPixels": 44663
+    },
+    "mj-back-look-left": {
+      "file": "sprites/mj-back-look-left.png",
+      "width": 220,
+      "height": 602,
+      "source": "prisoner-rear-views-transparent.png",
+      "sourceRect": {
+        "x": 1245,
+        "y": 61,
+        "width": 220,
+        "height": 602
+      },
+      "cell": {
+        "x": 1086,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "transparentPixels": 41144
+    },
+    "mj-back-breathe": {
+      "file": "sprites/mj-back-breathe.png",
+      "width": 235,
+      "height": 602,
+      "source": "prisoner-rear-views-transparent.png",
+      "sourceRect": {
+        "x": 1783,
+        "y": 61,
+        "width": 235,
+        "height": 602
+      },
+      "cell": {
+        "x": 1629,
+        "y": 0,
+        "width": 543,
+        "height": 724
+      },
+      "transparentPixels": 47299
+    },
+    "bed": {
+      "file": "sprites/bed.png",
+      "width": 394,
+      "height": 204,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 27,
+        "y": 143,
+        "width": 394,
+        "height": 204
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "transparentPixels": 36450
+    },
+    "toilet": {
+      "file": "sprites/toilet.png",
+      "width": 256,
+      "height": 283,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 536,
+        "y": 99,
+        "width": 256,
+        "height": 283
+      },
+      "cell": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "transparentPixels": 29880
+    },
+    "washbasin": {
+      "file": "sprites/washbasin.png",
+      "width": 267,
+      "height": 289,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 979,
+        "y": 88,
+        "width": 267,
+        "height": 289
+      },
+      "cell": {
+        "x": 887,
+        "y": 0,
+        "width": 444,
+        "height": 444
+      },
+      "transparentPixels": 34451
+    },
+    "spoon": {
+      "file": "sprites/spoon.png",
+      "width": 322,
+      "height": 92,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 1392,
+        "y": 190,
+        "width": 322,
+        "height": 92
+      },
+      "cell": {
+        "x": 1331,
+        "y": 0,
+        "width": 443,
+        "height": 444
+      },
+      "transparentPixels": 13245
+    },
+    "door-closed": {
+      "file": "sprites/door-closed.png",
+      "width": 263,
+      "height": 361,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 94,
+        "y": 478,
+        "width": 263,
+        "height": 361
+      },
+      "cell": {
+        "x": 0,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "transparentPixels": 26733
+    },
+    "door-half-open": {
+      "file": "sprites/door-half-open.png",
+      "width": 260,
+      "height": 385,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 538,
+        "y": 478,
+        "width": 260,
+        "height": 385
+      },
+      "cell": {
+        "x": 444,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "transparentPixels": 36638
+    },
+    "vent-closed": {
+      "file": "sprites/vent-closed.png",
+      "width": 321,
+      "height": 181,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 947,
+        "y": 598,
+        "width": 321,
+        "height": 181
+      },
+      "cell": {
+        "x": 887,
+        "y": 444,
+        "width": 444,
+        "height": 443
+      },
+      "transparentPixels": 3262
+    },
+    "vent-open": {
+      "file": "sprites/vent-open.png",
+      "width": 324,
+      "height": 222,
+      "source": "cell6-props-transparent.png",
+      "sourceRect": {
+        "x": 1392,
+        "y": 557,
+        "width": 324,
+        "height": 222
+      },
+      "cell": {
+        "x": 1331,
+        "y": 444,
+        "width": 443,
+        "height": 443
+      },
+      "transparentPixels": 4926
+    },
+    "intro-door-leaf": {
+      "file": "sprites/intro-door-leaf.png",
+      "width": 834,
+      "height": 1246,
+      "source": "intro-door-transparent.png",
+      "sourceRect": {
+        "x": 108,
+        "y": 104,
+        "width": 834,
+        "height": 1246
+      },
+      "cell": {
+        "x": 0,
+        "y": 0,
+        "width": 1060,
+        "height": 1484
+      },
+      "transparentPixels": 443111
+    }
+  }
+}
