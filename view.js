@@ -901,7 +901,7 @@ class View{
  }
  draw(e,t=0,win=false,catalog=false){const c=this.c,p=palettes[e?.level.theme||'roof'];let l=e?.level,cam=e?.camera||0,time=e?.time||t;this.theme=l?.theme||'roof';this.levelNumber=e?.index||0;
  // The public demo never displays the archived 2D menu or stage art.
- if(g.XSCAPE_DEMO&&!e){
+ if((g.XSCAPE_DEMO||this.demoEnding)&&!e){
   if(!this.demoMenuImage&&this.atlas&&g.XscapeAirArt?.drawIntro(this,22.2)){
    this.demoMenuImage=document.createElement('canvas');this.demoMenuImage.width=this.canvas.width;this.demoMenuImage.height=this.canvas.height;this.demoMenuImage.getContext('2d').drawImage(this.canvas,0,0);
   }

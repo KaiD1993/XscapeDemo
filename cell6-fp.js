@@ -57,7 +57,7 @@ objects.push(
  {id:'shoes',x:1.85,y:.1,z:2.7,name:'SPARE SHOES'},
  {id:'towel',x:2.7,y:1.5,z:2.7,name:'TOWEL'}
 );
-const old=g.XSCAPE_LEVELS[0];g.XSCAPE_LEVELS[0]={...old,type:'stairs3d',cell3d:true,canFight:false,goal:'Find a way out of your locked cell.',tip:'WASD move · Mouse look · SPACE jump · CTRL crouch · E examine or hold to use · ? hints'};
+const old=g.XSCAPE_LEVELS[0];g.XSCAPE_LEVELS[0]={...old,type:'stairs3d',cell3d:true,canFight:false,goal:'Find a way out of your locked cell.',tip:'WASD move · Mouse look · SPACE jump · C crouch · E examine or hold to use · ? hints'};
 class Cell extends g.XscapeService{
  constructor(opts={}){
   super(opts);this.index=0;this.level=g.XSCAPE_LEVELS[0];this.service=false;this.cell3d=true;this.geometry=g.CellRoomFP;this.motionWorld=world;this.p={x:.05,y:0,z:1.05,vx:0,vy:0,ground:true};this.yaw=.35;this.pitch=-.1;this.eyeY=1.6;this.torch=false;

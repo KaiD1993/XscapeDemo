@@ -3,7 +3,7 @@
 'use strict';
 g.XSCAPE_LEVELS.splice(2,0,{title:'LOCKDOWN',setting:'CHICAGO STATE PRISON / BLOCK C',theme:'prison',type:'stairs3d',lockdown:true,music:'stairwell',costume:'prison',solids:[],fighters:[],pickups:[],cdGoal:0,need:0,canFight:true,
  goal:'Find a way out of Block C without being caught.',
- tip:'WASD  Move    ·    Click or drag  Look around\nE  Use    ·    CTRL  Sneak    ·    F1  Controls'});
+ tip:'WASD  Move    ·    Click or drag  Look around\nE  Use    ·    C  Sneak    ·    F1  Controls'});
 for(const m of g.XSCAPE_MASTERS)if(m.level>=2)m.level++;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const steel=[.28,.37,.43],edge=[.55,.65,.67],black=[.077,.109,.14],wall=[.52,.56,.58],blue=[.15,.32,.38],gold=[.92,.62,.18],red=[.78,.17,.1],mint=[.25,1,.69],paper=[.83,.82,.7];
@@ -305,6 +305,11 @@ class Lockdown extends g.Xscape{
   if(!this.saved){this.items=items.map(o=>({...o}));this.bag=[];this.torch=this.on=false;this.battery=100}
   if(this.saved){Object.assign(this,JSON.parse(this.saved));this.on=false}
   this.prompt=''
+ }
+ previewEnding(){
+  this.reset(2);this.endingPreview=true;this.hasCard=true;this.torch=this.on=true;this.lightLift=1;
+  this.items.find(o=>o.name==='KEYCARD').taken=true;this.items.find(o=>o.name==='FLASHLIGHT').taken=true;
+  const q=this.items.find(o=>o.name==='GENERATOR');this.yaw=Math.atan2(q.x-this.p.x,this.p.z-q.z);this.pitch=Math.atan2(q.y-this.eyeY,Math.hypot(q.x-this.p.x,q.z-this.p.z));
  }
  savePoint(){const {items,bag,torch,on,battery,hasCard}=this;this.saved=JSON.stringify({items,bag,torch,on,battery,hasCard});this.emit('checkpoint')}
  objective(){return !this.hasCard?'Find an access card':this.stage===3?'Return downstairs to MAINTENANCE':!this.torch?'Find the flashlight on the blue laundry cart beyond the desk':'Reach CONTROL upstairs and start emergency power'}
@@ -624,12 +629,12 @@ function hud(v,e){
  const subtitle=inmate|| (e.stage===1&&!e.dark?pa[paIndex(e.time-e.paAt,e.fullPA)]:e.guardLineUntil>e.time?'GUARD  /  '+e.guardLine:e.noticeTime>0?e.notice:'');
  if(subtitle){const y=e.lightLift||e.itemLift?78:220;v.rect(26,y,460,20,'#060915df');text(subtitle,256,y+14,'#ffdf9a',13)}
  const touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
- const hint=e.danger>.05?(e.danger>=1?'Break line of sight · Get behind cover':touch?'Hold SNEAK · Move out of the beam':'Hold CTRL · Move out of the beam'):
+ const hint=e.danger>.05?(e.danger>=1?'Break line of sight · Get behind cover':touch?'Hold SNEAK · Move out of the beam':'Hold C · Move out of the beam'):
   e.aim?(touch?'THROW to release':'Left click or X to throw'):
   e.bag.length&&e.tipUntil>e.time?(touch?'Hold AIM · Tap THROW':'Hold right mouse or V to aim · TAB cycles items'):
   e.time<e.hintUntil&&!e.stage?(touch?'Drag to look · Arrows to move · USE to pick up':'WASD move · Click or drag to look · E pick up'):
-  e.torch?(touch?'LIGHT toggles beam · Hold SNEAK':'F light · CTRL sneak · SHIFT run'):
-  touch?'Hold SNEAK to stay quiet':'CTRL sneak · SHIFT run · F1 controls';
+  e.torch?(touch?'LIGHT toggles beam · Hold SNEAK':'F light · C sneak · SHIFT run'):
+  touch?'Hold SNEAK to stay quiet':'C sneak · SHIFT run · F1 controls';
  const hintY=e.danger>.05?54:30;
  const hintWidth=Math.min(430,hint.length*5.8+22);
  if(e.aim||e.time<4&&!e.stage){v.rect(256-hintWidth/2,hintY,hintWidth,17,'#08101dd9');text(hint,256,hintY+12,'#d7e8f4',12)}

@@ -137,7 +137,7 @@ function solids(e){
 const world={bounds:(x,z)=>z>=-32?Math.abs(x)<6.72&&z<11.7&&(z>=-14||x>1.45):inside(x,z),solids,
  support(x,z,maxY,e){let y=0;for(const b of solids(e))if(x>b.x&&x<b.x+b.w&&z>b.z&&z<b.z+b.d&&b.y+b.h<=maxY+.01)y=Math.max(y,b.y+b.h);return y<=maxY+.01?y:null;}};
 const old=g.XSCAPE_LEVELS[3];
-g.XSCAPE_LEVELS[3]={...old,title:'SERVICE WING',setting:'CHICAGO STATE PRISON / MAINTENANCE',type:'stairs3d',service:true,theme:'prison',music:'silentescape',canFight:true,cdGoal:0,need:0,solids:[],fighters:[],pickups:old.pickups?.filter(o=>o.kind==='master')||[],goal:'Find a route through the service wing to the stairwell.',tip:'WASD move · SPACE jump · CTRL crouch · E use · X / CLICK attack · C punch · F flashlight · ? hints'};
+g.XSCAPE_LEVELS[3]={...old,title:'SERVICE WING',setting:'CHICAGO STATE PRISON / MAINTENANCE',type:'stairs3d',service:true,theme:'prison',music:'silentescape',canFight:true,cdGoal:0,need:0,solids:[],fighters:[],pickups:old.pickups?.filter(o=>o.kind==='master')||[],goal:'Find a route through the service wing to the stairwell.',tip:'WASD move · SPACE jump · C crouch · E use · X / CLICK attack · K punch · F flashlight · ? hints'};
 function clearRay(e,o){
  const a=e.eye(),dx=o.x-a[0],dy=o.y-a[1],dz=o.z-a[2],d=Math.hypot(dx,dy,dz);
  const all=solids(e).filter(b=>!(o.id==='cart'&&b.x===cartBox(e).x)&&!(o.id==='power'&&b.z<-13.8&&b.z>-14.2)&&!(o.id==='exit'&&Math.abs(b.z-exitZ)<.2));

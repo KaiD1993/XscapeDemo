@@ -3,7 +3,7 @@
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),H=3.2,HALF=1.6,STEP=.16,TAU=Math.PI*2;
 const idx=g.XSCAPE_LEVELS.findIndex(l=>l.theme==='roof');
-const level={title:'STAIRWELL',setting:'PRISON / ROOF ACCESS',type:'stairs3d',theme:'prison',costume:'prison',music:'stairwell',need:0,cdGoal:0,canFight:true,solids:[],pickups:[],fighters:[],goal:'Fight your way through five floors and open the roof access.',tip:'WASD: move. SHIFT: run. Click for mouse look or drag to look. X / mouse: attack. 1 fists, 2 baton, 3 blaster; TAB switches. V: toggle aim assist. C: kick. E: unlock. Floor 2: collect the rapid blaster and pulse cells by walking over them.'};
+const level={title:'STAIRWELL',setting:'PRISON / ROOF ACCESS',type:'stairs3d',theme:'prison',costume:'prison',music:'stairwell',need:0,cdGoal:0,canFight:true,solids:[],pickups:[],fighters:[],goal:'Fight your way through five floors and open the roof access.',tip:'WASD: move. SHIFT: run. Click for mouse look or drag to look. X / mouse: attack. 1 fists, 2 baton, 3 blaster; TAB switches. V: toggle aim assist. K: kick. E: unlock. Floor 2: collect the rapid blaster and pulse cells by walking over them.'};
 g.XSCAPE_LEVELS.splice(idx,0,level);
 for(const m of g.XSCAPE_MASTERS)if(m.level>=idx)m.level++;
 const surfaces=[],covers=[],staticBoxes=[],rails=[],signs=[],walls=[],portals=[];

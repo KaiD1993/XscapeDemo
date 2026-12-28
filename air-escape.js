@@ -10,10 +10,12 @@ const L=g.XSCAPE_LEVELS,first=L.length;
 const common={type:'air3d',theme:'roof',costume:'prison',need:0,cdGoal:0,solids:[],pickups:[],fighters:[]};
 L.push(
  {...common,title:'ROOFTOP ESCAPE',setting:'CHICAGO STATE PRISON / ROOF',airPhase:'roof',goal:'Reach the waiting helicopter without standing in the searchlights.',tip:'WASD: walk. SHIFT: run. Click or drag: look. E: board the helicopter.'},
- {...common,title:'FLIGHT TO FREEDOM',setting:'CHICAGO / NIGHT FLIGHT',airPhase:'flight',goal:'Fly across Chicago and reach the private airfield.',tip:'W/S: forward / reverse. A/D: strafe. Mouse or LEFT/RIGHT: turn. SPACE: climb. CTRL: descend. E: brake. Follow the navigation marker.'},
- {...common,title:'THE AIRFIELD',setting:'PRIVATE AIRFIELD / FINAL APPROACH',airPhase:'landing',goal:'Slow down, align with the illuminated helipad and land safely.',tip:'WASD and mouse: steer. SPACE / CTRL: altitude. Hold E to brake. Hold E + CTRL near the helipad for assisted centering and descent.'}
+ {...common,title:'FLIGHT TO FREEDOM',setting:'CHICAGO / NIGHT FLIGHT',airPhase:'flight',goal:'Escape the city, receive the airfield coordinates and shake off security pursuit.',tip:'W/S: accelerate / reverse. A/D: strafe. Mouse or LEFT/RIGHT: turn. SPACE: climb. C: descend. Hold E to brake and receive the radio signal. Follow the mission markers.'},
+ {...common,title:'THE AIRFIELD',setting:'PRIVATE AIRFIELD / FINAL APPROACH',airPhase:'landing',goal:'Slow down, align with the illuminated helipad and land safely.',tip:'WASD and mouse: steer. SPACE / C: altitude. Hold E to brake. Hold E + C near the helipad for assisted centering and descent.'}
 );
 const route=[[0,110,-320],[50,145,-720],[0,100,-1170],[0,48,-1460]];
+const flightTasks=['LEAVE THE PRISON','RECEIVE THE RADIO SIGNAL','BREAK THE PURSUIT','APPROACH THE AIRFIELD'];
+const flightRules={scanRange:65,scanHeight:26,scanSpeed:12,scanTime:3.2,evadeRange:240,evadeTime:3.5,evadeMinSpeed:32,evadeMinHeight:74,evadeMaxHeight:135};
 const roofCover=[{x:-18,z:4,w:9,d:8,h:3.0},{x:9,z:7,w:8,d:6,h:2.5},{x:-21,z:-15,w:5,d:7,h:2},{x:19,z:-9,w:5,d:9,h:2}];
 const buildingList=[],rng=(()=>{let s=294831;return()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)})();
 function building(x,z,w,d,h,kind=0){
@@ -50,13 +52,51 @@ function surface(x,z){if(Math.hypot(x-PAD[0],z-PAD[2])<PAD_RADIUS)return PAD[1];
 function nearBox(p,b,pad=.5){return Math.abs(p.x-b.x)<b.w/2+pad&&Math.abs(p.z-b.z)<b.d/2+pad}
 const ang=(a)=>Math.atan2(Math.sin(a),Math.cos(a));
 class AirEscape extends g.Xscape{
- constructor(i,opts={}){super(i,opts);this.air=true;this.phase=this.level.airPhase;this.health=100;this.prev={};this.yaw=0;this.pitch=0;this.bank=0;this.tilt=0;this.rotor=0;this.speed=0;this.fuel=100;this.nav=0;this.exposure=0;this.boarding=0;this.landed=false;this.settle=0;this.approachCheckpoint=false;this.prompt=this.level.goal;this.p=this.phase==='roof'?{x:0,y:ROOF,z:21,vx:0,vy:0,vz:0,ground:true}:this.phase==='flight'?{x:HELI[0],y:ROOF+.2,z:HELI[2],vx:0,vy:0,vz:0,ground:false}:{x:0,y:48,z:-1460,vx:0,vy:0,vz:-10,ground:false};if(opts.arrival&&this.phase==='landing'){Object.assign(this.p,opts.arrival.p);this.yaw=opts.arrival.yaw;this.fuel=opts.arrival.fuel}this.rotor=this.phase==='roof'?0:1;this.check={p:{...this.p},yaw:this.yaw,nav:0,fuel:this.fuel};}
+ constructor(i,opts={}){super(i,opts);this.air=true;this.phase=this.level.airPhase;this.health=100;this.prev={};this.yaw=0;this.pitch=0;this.bank=0;this.tilt=0;this.rotor=0;this.speed=0;this.fuel=100;this.nav=0;this.signal=0;this.evasion=0;this.lockOn=0;this.pursuer=null;this.pursuitAt=0;this.exposure=0;this.boarding=0;this.landed=false;this.settle=0;this.approachCheckpoint=false;this.prompt=this.level.goal;this.p=this.phase==='roof'?{x:0,y:ROOF,z:21,vx:0,vy:0,vz:0,ground:true}:this.phase==='flight'?{x:HELI[0],y:ROOF+.2,z:HELI[2],vx:0,vy:0,vz:0,ground:false}:{x:0,y:48,z:-1460,vx:0,vy:0,vz:-10,ground:false};if(opts.arrival&&this.phase==='landing'){Object.assign(this.p,opts.arrival.p);this.yaw=opts.arrival.yaw;this.fuel=opts.arrival.fuel}this.rotor=this.phase==='roof'?0:1;this.check={p:{...this.p},yaw:this.yaw,nav:0,fuel:this.fuel};}
  objective(){return this.prompt}
  target(){return this.phase==='roof'?HELI:this.phase==='flight'?route[Math.min(this.nav,route.length-1)]:PAD}
  forward(){return [Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),-Math.cos(this.yaw)*Math.cos(this.pitch)]}
  lights(){return [-1,1].map((s,i)=>[s*(9+14*Math.sin(this.time*.40+i*1.7)),ROOF+.1,4+19*Math.sin(this.time*.28+i*2.1)])}
  blocked(x,z){return Math.abs(x)>25.9||Math.abs(z)>25.9||roofCover.some(b=>nearBox({x,z},b,.42))||(Math.hypot(x-HELI[0],z-HELI[2])<1.6)}
- resetFlight(why){if(!this.assist)this.lives--;this.emit('hurt:'+why);if(this.lives<=0){this.reason=why;this.result='lost';return}this.p={...this.check.p};this.yaw=this.check.yaw;this.nav=this.check.nav;this.fuel=Math.max(40,this.check.fuel);this.health=100;this.exposure=0;this.speed=0;this.bank=this.tilt=0;this.notify(why+' · CHECKPOINT');}
+ resetFlight(why){if(!this.assist)this.lives--;this.emit('hurt:'+why);if(this.lives<=0){this.reason=why;this.result='lost';return}this.p={...this.check.p};this.yaw=this.check.yaw;this.nav=this.check.nav;this.signal=0;this.evasion=0;this.lockOn=0;this.pursuer=null;this.pursuitAt=this.time;this.fuel=Math.max(40,this.check.fuel);this.health=100;this.exposure=0;this.speed=0;this.bank=this.tilt=0;this.notify(why+' · CHECKPOINT');}
+ advanceFlight(){
+  this.nav++;this.signal=this.evasion=this.lockOn=0;this.pursuer=null;this.pursuitAt=this.time;
+  this.emit('checkpoint');this.check={p:{...this.p},yaw:this.yaw,nav:this.nav,fuel:this.fuel};
+  const messages=['','RADIO CONTACT · HOLD E INSIDE THE BLUE ZONE','SIGNAL RECEIVED · SECURITY AIRCRAFT IN PURSUIT','PURSUIT LOST · AIRFIELD COORDINATES CONFIRMED',''];
+  if(this.nav===route.length){this.complete();return}if(this.nav===2)this.emit('alarm');this.notify(messages[this.nav]);
+ }
+ previewFlight(stage){
+  if(this.phase!=='flight'||![1,2].includes(stage))return;
+  const q=route[stage];this.nav=stage;this.p={x:q[0],y:q[1],z:q[2]+(stage===1?38:200),vx:0,vy:0,vz:0,ground:false};
+  this.yaw=0;this.signal=this.evasion=this.lockOn=0;this.pursuer=null;this.pursuitAt=this.time;this.fuel=92;this.check={p:{...this.p},yaw:0,nav:stage,fuel:this.fuel};
+  this.prompt=flightTasks[stage];
+ }
+ updateFlightMission(k,dt,onRoof){
+  const p=this.p,q=route[this.nav],d=Math.hypot(p.x-q[0],p.z-q[2]),height=p.y-q[1],R=flightRules;
+  if(this.nav===1){
+   const inZone=d<R.scanRange&&Math.abs(height)<R.scanHeight,locked=inZone&&k.use&&this.speed<R.scanSpeed;
+   this.signal=clamp(this.signal+dt*(locked?1/R.scanTime:-.42),0,1);
+   if(this.signal>=1){this.advanceFlight();return;}
+   this.prompt=height<-R.scanHeight?'SPACE · CLIMB TO 145 M':height>R.scanHeight?'C · DESCEND TO 145 M':d>105?'REACH THE BLUE RADIO ZONE':!inZone?'HOLD E TO BRAKE · ENTER THE RADIO ZONE':!locked?'HOLD E · STABILIZE FOR RADIO CONTACT':'RECEIVING COORDINATES · '+Math.round(this.signal*100)+'%';return;
+  }
+  if(this.nav===2){
+   if(!this.pursuer)this.pursuer={x:p.x+37,y:p.y+16,z:p.z-65};
+   const a=this.pursuer,age=this.time-this.pursuitAt,side=40*Math.cos(age*.72),ahead=-68+12*Math.sin(age*.65);
+   // Arcade pursuer follows at a limited rate; its red beacon and the lock meter
+   // are the warning, not a realistic aircraft simulation.
+   const goal={x:p.x+side,y:p.y+14+7*Math.sin(age),z:p.z+ahead},vx=goal.x-a.x,vy=goal.y-a.y,vz=goal.z-a.z,dist=Math.hypot(vx,vy,vz)||1,move=Math.min(dist,55*dt);
+   a.x+=vx/dist*move;a.y+=vy/dist*move;a.z+=vz/dist*move;a.yaw=Math.atan2(p.x-a.x,a.z-p.z);
+   const fast=this.speed>=R.evadeMinSpeed,alt=p.y>=R.evadeMinHeight&&p.y<=R.evadeMaxHeight,close=Math.hypot(a.x-p.x,a.y-p.y,a.z-p.z)<95;
+   this.lockOn=clamp(this.lockOn+dt*(age<6?-.2:close&&(!fast||!alt)?.18:-.24),0,1);
+   if(this.lockOn>=1){this.resetFlight('SECURITY LOCK ON');return}
+   const through=d<R.evadeRange&&fast&&alt;
+   this.evasion=clamp(this.evasion+dt*(through?1/R.evadeTime:-.16),0,1);
+   if(this.evasion>=1&&d<105){this.advanceFlight();return}
+   this.prompt=!alt?(p.y<R.evadeMinHeight?'SPACE · RETURN TO THE GREEN ALTITUDE BAND':'C · DESCEND TO THE GREEN ALTITUDE BAND'):!fast?'W · KEEP MOVING TO BREAK THE LOCK':d>=R.evadeRange?'OUTRUN SECURITY · FOLLOW THE GREEN BEACON':'BREAKING THE LOCK · '+Math.round(this.evasion*100)+'%';return;
+  }
+  if(d<(this.nav===3?45:85)&&height>=-30&&height<=100){this.advanceFlight();return}
+  this.prompt=p.y<ROOF+8&&onRoof?'SPACE · CLIMB ABOVE THE ROOF':height<-25?'SPACE · CLIMB TO '+q[1]+' M':height>85?'C · DESCEND TOWARD '+q[1]+' M':flightTasks[this.nav]+' · FOLLOW THE BEACON';
+ }
  step(k={},dt=1/120){if(this.result||dt<=0)return;this.time+=dt;this.noticeTime=Math.max(0,this.noticeTime-dt);this.input=k;
   if(this.phase==='roof'){
    if(this.boarding){this.boarding+=dt;this.rotor=Math.min(1,this.boarding*.48);this.prompt='ENGINE START · PREPARE FOR TAKEOFF';if(this.boarding>=3.2)this.complete();return}
@@ -108,21 +148,19 @@ class AirEscape extends g.Xscape{
     if(safe){Object.assign(p,{x:next.x,y:PAD[1],z:next.z,vx:0,vy:0,vz:0,ground:true});this.landed=true;this.speed=0;this.bank=this.tilt=0;this.emit('land');return;}
     if(landing&&touchdownDistance<PAD_RADIUS&&this.speed<=SAFE_SPEED&&Math.abs(p.vy)<=3.8){
      // Slow contact on the outer rim is a recoverable hover, not a crash.
-     next.y=PAD[1]+.65;p.vy=0;this.notify('MOVE TOWARD THE CENTER · E + CTRL');
+     next.y=PAD[1]+.65;p.vy=0;this.notify('MOVE TOWARD THE CENTER · E + C');
     }else if(onRoof&&this.phase==='flight'&&this.nav===0){next.y=ROOF+.08;p.vy=Math.max(0,p.vy);p.vx=p.vz=0;this.notify('SPACE · LIFT OFF BEFORE FLYING');}
     else{this.resetFlight('UNSAFE TOUCHDOWN');return}
    }
    Object.assign(p,next);if(this.fuel<=0){this.resetFlight('FUEL EMPTY');return}
    if(!landing){
-    const q=route[this.nav],d=Math.hypot(p.x-q[0],p.z-q[2]);
-    if(d<(this.nav===3?45:85)&&p.y>=q[1]-30&&p.y<=q[1]+100){this.nav++;this.emit('checkpoint');this.check={p:{...p},yaw:this.yaw,nav:this.nav,fuel:this.fuel};if(this.nav===route.length){this.complete();return}}
-    this.prompt=p.y<ROOF+8&&onRoof?'SPACE · CLIMB ABOVE THE ROOF':p.y<q[1]-25?'SPACE · CLIMB TO '+q[1]+' M':p.y>q[1]+85?'CTRL · DESCEND TOWARD '+q[1]+' M':'FOLLOW THE FLIGHT MARKER · KEEP CLEAR OF BUILDINGS';
-   }else{const d=Math.hypot(p.x-PAD[0],p.z-PAD[2]);this.prompt=this.landingAssist?(d>TOUCH_RADIUS-2?'LANDING ASSIST · CENTERING':'LANDING ASSIST · DESCENDING'):d>APPROACH_RADIUS?'ALIGN WITH THE HELIPAD · '+Math.round(d)+' M':this.speed>SAFE_SPEED?'HOLD E · REDUCE SPEED':'HOLD E + CTRL · ASSISTED LANDING';}
+    this.updateFlightMission(k,dt,onRoof);if(this.result)return;
+   }else{const d=Math.hypot(p.x-PAD[0],p.z-PAD[2]);this.prompt=this.landingAssist?(d>TOUCH_RADIUS-2?'LANDING ASSIST · CENTERING':'LANDING ASSIST · DESCENDING'):d>APPROACH_RADIUS?'ALIGN WITH THE HELIPAD · '+Math.round(d)+' M':this.speed>SAFE_SPEED?'HOLD E · REDUCE SPEED':'HOLD E + C · ASSISTED LANDING';}
   }
   this.prev={...k};
  }
 }
-g.XscapeAir=AirEscape;g.XscapeAirRoute={first,roof:first,flight:first+1,landing:first+2,route,PAD,HELI,buildingList};
+g.XscapeAir=AirEscape;g.XscapeAirRoute={first,roof:first,flight:first+1,landing:first+2,route,PAD,HELI,buildingList,flightTasks,flightRules};
 /* Exterior mesh creation. World geometry is batched and cached; the supplied
    model textures are uploaded once, not rebuilt during flight. */
 function mesh(){
@@ -235,6 +273,30 @@ function world(){
  roadX(-1340,left,right,12);roadZ(left,-1340,north,12);roadZ(right,-1340,north,12);
  for(const x of [-185,185]){roadZ(x,-1855,-1340,10);roadX(-1855,-185,185,10);}
  roadX(-1510,-185,185,10);roadZ(0,-1590,-1340,12);
+ // Central suburban greenway occupies the deliberately obstacle-free air
+ // corridor: a connected chain of recreation blocks rather than blank grass.
+ for(let r=0;r<7;r++)for(const x of [-41,14]){const z=-850-r*73;
+  m.box(x,.035,z,43,.07,59,grass[(r+2)%grass.length],5);
+  m.box(x,.11,z,2.4,.05,53,[.70,.65,.52],2);m.box(x,.11,z+19,40,.05,2.4,[.70,.65,.52],2);
+  for(const a of [-1,1])for(const d of [-1,1])cityTree(m,x+a*16,z+d*22,4.2+rand()*2.5,rand,.12);
+  if(r%3===0){m.box(x,.13,z-8,20,.06,22,[.32,.42,.39],9);for(let sz of [-1,1]){m.box(x+sz*9.5,.20,z-8,.12,.02,21,white,3);m.box(x,.20,z-8+sz*10.4,19,.02,.12,white,3);}m.ring(x,.22,z-8,2.8,.12,white,3);}
+  else if(r%3===1){m.disc(x,.14,z-8,9,[.57,.59,.53],2,28);m.disc(x,.19,z-8,7.7,[.18,.40,.48],4,28);}
+  else for(let j=0;j<4;j++)m.box(x-13+j*8,.15,z-8,3,.43,.65,[.39,.31,.22],2);
+ }
+ // Residential streets have actual individual yards, paths, sidewalk edges
+ // and denser pockets of greenery, instead of grass surrounding bare boxes.
+ for(const b of buildingList){if(b.kind!==7||b.z>-810)continue;
+  const lotW=45,lotD=59,lotColor=grass[Math.floor(rand()*grass.length)];
+  m.box(b.x,.035,b.z,lotW,.055,lotD,lotColor,5);
+  m.box(b.x,.11,b.z+lotD*.5-1.6,lotW,.08,2.4,[.66,.65,.59],2);
+  m.box(b.x+lotW*.5-1.6,.105,b.z,2.4,.08,lotD-4.8,[.66,.65,.59],2);
+  const front=b.z+b.d*.5,driveEnd=b.z+lotD*.5-2.8;
+  m.box(b.x+b.w*.22,.19,(front+driveEnd)/2,4.0,.045,Math.max(1,driveEnd-front),[.48,.48,.45],2);
+  for(const side of [-1,1]){const x=b.x+side*(lotW*.5-5);cityTree(m,x,b.z+lotD*.5-8,3.8+rand()*2.2,rand,.10);}
+  // Small sheds and garden walls add scale without obstructing the air route.
+  if(rand()<.50){m.box(b.x-lotW*.30,.10,b.z-lotD*.34,5.4,2.8,4.6,[.66,.62,.48],8);m.box(b.x-lotW*.30,2.82,b.z-lotD*.34,5.8,.26,5,[.39,.31,.25],2);}
+  m.box(b.x,.11,b.z-lotD*.5+2,lotW-4,.44,.28,[.55,.59,.48],2);
+ }
  for(const b of buildingList){
   const col=cityPalette[(Math.floor(rand()*cityPalette.length)+b.kind)%cityPalette.length],base=b.kind===7?.22:.42,step=b.h>57&&(b.kind===1||b.kind===3),topW=step?b.w*.76:b.w,topD=step?b.d*.80:b.d,facade=b.kind===7?8:b.kind===1||b.kind===3?7:1;
   m.box(b.x,base,b.z,b.w,step?b.h*.76:b.h,b.d,col,facade);
@@ -251,7 +313,12 @@ function world(){
    m.box(b.x,base,b.z,b.w+.20,3.2,b.d+.20,[.26,.35,.39],7);
    for(const side of [-1,1]){m.box(b.x,base+3.1,b.z+side*(b.d*.5+.65),b.w*.91,.38,1.3,col.map(v=>v*.72));}
    if(b.h<57&&b.h>14&&b.kind===0){for(let y=7;y<b.h-2;y+=7.2)for(let side of [-1,1])for(let j of [-1,0,1]){const x=b.x+j*b.w*.27,z=b.z+side*(b.d*.5+.52);m.box(x,y,z,b.w*.16,.18,1.05,[.67,.66,.58],2);m.box(x,y+.22,z+side*.47,b.w*.16,.62,.08,[.41,.48,.46]);}}
+   if(b.h>18&&b.kind!==7){
+    for(const side of [-1,1])for(let j of [-1,0,1]){const x=b.x+j*b.w*.30,z=b.z+side*(b.d*.5+.07);m.box(x,base+3.3,z,.18,Math.min(b.h*.63,b.h-5),.22,col.map(v=>v*.68),2);}
+    for(const side of [-1,1]){m.box(b.x+side*(topW*.5-.3),b.h+base+.6,b.z,.48,.8,topD,[.39,.42,.43],2);m.box(b.x,b.h+base+.6,b.z+side*(topD*.5-.3),topW,.8,.48,[.39,.42,.43],2);}
+   }
    if(b.h>35){m.box(b.x+3,b.h+base+.7,b.z-2,b.w*.46,3,b.d*.45,con,2);for(let j=0;j<3;j++)m.box(b.x-topW*.3+j*topW*.19,b.h+base+.7,b.z+topD*.27,2.5,1.1,2.6,[.66,.68,.67],2);
+    if(b.kind===2){m.segment([b.x-topW*.2,b.h+1,b.z],[b.x-topW*.2,b.h+10,b.z],.23,.09,con,0,5);m.box(b.x-topW*.2,b.h+9.4,b.z,.55,.44,.55,[.91,.24,.13],3);}
     if(b.kind%2===0)for(let y of [b.h*.22,b.h*.65])m.box(b.x,y,b.z,b.w+.6,.55,b.d+.6,col.map(v=>v*.81));
    }
   }
@@ -262,14 +329,26 @@ function world(){
  for(let i=0;i<380;i++){let x=(rand()-.5)*2900,z=-2370+rand()*2640;if(Math.abs(x)<680&&z>-1950&&z<240)continue;cityTree(m,x,z,8+rand()*11,rand,terrainHeight(x,z));}
  for(let i=0;i<24;i++){let x=i%2?460:-460,z=-900-Math.floor(i/2)*83;m.box(x,-.025,z,180,.055,69,grass[i%4],5);for(let j=0;j<7;j++)m.box(x-77+j*25,.042,z,.65,.015,65,[.31,.42,.19],5);}
  for(let side of [-1,1])for(let z=-1840;z<-1370;z+=23)cityTree(m,side*(197+rand()*16),z,5+rand()*6,rand);
- // City gateway and entrance access road terminate at the prison gate,
- // not in empty grass. The public boulevard continues past the entrance.
- roadX(83,-110,110,12);roadZ(0,65,83,12);for(const z of [76.5,89.5])for(const side of [-1,1])m.box(side*58,.16,z,104,.19,2.4,[.70,.67,.59],2);
- for(let x=-100;x<100;x+=12)m.box(x,.178,83,5,.022,.16,gold,3);
+ // The prison frontage is a connected, landscaped visitor/car park rather
+ // than two isolated road fragments: the central drive links both boulevards
+ // to the vehicle gate, with a turning loop and properly marked parking bays.
+ roadX(83,-110,110,12);roadZ(0,65,145,13);roadX(117,-80,80,10);
+ for(const x of [-80,80])roadZ(x,97,145,10);
+ m.box(0,.15,74,20,.075,14,asphalt,9);
+ for(const z of [76.5,89.5])for(const side of [-1,1])m.box(side*58,.16,z,104,.19,2.4,[.70,.67,.59],2);
+ for(let x=-100;x<100;x+=12)if(Math.abs(x)>8)m.box(x,.178,83,5,.022,.16,gold,3);
+ for(let z=70;z<145;z+=9)if(Math.abs(z-83)>7&&Math.abs(z-97)>7&&Math.abs(z-117)>6)m.box(0,.192,z,.14,.02,3.8,gold,3);
  for(let side of [-1,1])for(let x=38;x<90;x+=11)cityTree(m,side*x,77,5+rand()*3,rand);
  for(const side of [-1,1]){
-  const cx=side*45;m.box(cx,.025,119,51,.10,34,[.43,.48,.35],5);m.box(cx,.14,119,44,.075,25,asphalt,9);
-  for(let dx=-18;dx<=18;dx+=3.6)for(const dz of [-9,9])m.box(cx+dx,.23,119+dz,.09,.015,5.2,white,3);
+  const cx=side*43;m.box(cx,.14,121,67,.12,40,asphalt,9);
+  for(const z of [104,138]){m.box(cx,.265,z,67,.05,1.3,[.66,.65,.59],2);m.box(cx,.31,z,64,.04,.75,green,5);}
+  // Two rows of 3 m bays face a wide central maneuvering aisle.
+  for(let dx=-30;dx<=30;dx+=3.8){for(const zz of [109.3,131.7])m.box(cx+dx,.278,zz,.11,.015,8.0,white,3);}
+  for(const zz of [113.3,127.7])m.box(cx,.279,zz,60,.014,.12,white,3);
+  for(const x of [cx-28,cx+28])for(const z of [104,138]){m.box(x,.34,z,4.0,.22,2.3,con,2);cityTree(m,x,z,4.7,rand,.56);}
+  for(const x of [cx-18,cx+18]){m.segment([x,.27,121],[x,7.2,121],.13,.08,con,0,6);for(const d of [-1,1]){m.segment([x,7.1,121],[x,7.1,121+d*1.6],.075,.075,con,0,5);m.box(x,7.03,121+d*1.6,.7,.15,.45,[.95,.85,.58],3);}}
+  // Sidewalk links and crossing stripes at the pedestrian route to the gate.
+  m.box(side*9,.29,121,2.1,.12,44,[.70,.68,.58],2);for(let n=0;n<6;n++)m.box(side*(4+n*.66),.29,97,.36,.025,5.4,white,3);
   for(const z of [-50,48,119])for(let x=125;x<460;x+=26){if(side>0&&x>335)continue;const X=side*x;if(buildingList.some(b=>nearBox({x:X,z:z+14},b,5)))continue;cityTree(m,X,z+14,4+rand()*4,rand);}
  }
  for(let x=-440;x<=345;x+=20)cityTree(m,x,163+rand()*13,5+rand()*5,rand);
@@ -388,7 +467,7 @@ function streetLife(t,eye){
  for(let i=0;i<8;i++){const dir=i%2?1:-1,z=-459+wrap(i*8+dir*t*5.2,96)-48,x=12+dir*2.6;if(Math.hypot(x-eye[0],z-eye[2])<450)list.push({type:'car',x,z,y:4.37,yaw:dir>0?0:Math.PI,style:i%6,frame:0});}
  for(let r=0;r<12;r++){const z=-104-r*59;if(Math.abs(z+459)<55)continue;for(let c=-8;c<=5;c++){let x=c*57+12;for(let i=0;i<2;i++){let dir=i?1:-1;path('person',c+8+r+i,x,z+dir*22.2,dir*Math.PI/2,dir*(.8+rnd()*.6),38,'x');}}}
  for(let i=0;i<20;i++){const dir=i%2?1:-1;path('person',i,0,dir>0?76.5:89.5,dir*Math.PI/2,dir*(.8+rnd()*.6),204,'x');}
- for(const side of [-1,1])for(let i=0;i<8;i++){const x=side*45-15.5+i*4.4,z=119+(i%2?9:-9);if(Math.hypot(x-eye[0],z-eye[2])<360)list.push({type:'car',x,z,y:.22,yaw:i%2?0:Math.PI,style:i%6,frame:0});}
+ for(const side of [-1,1])for(let i=0;i<24;i++){if((i*7+side+24)%5===0)continue;const x=side*43-28.1+(i%12)*3.8,z=i<12?109.3:131.7;if(Math.hypot(x-eye[0],z-eye[2])<380)list.push({type:'car',x,z,y:.265,yaw:i<12?0:Math.PI,style:(i+6+side)%6,frame:0});}
  return list.sort((a,b)=>Math.hypot(a.x-eye[0],a.z-eye[2])-Math.hypot(b.x-eye[0],b.z-eye[2])).slice(0,132);
 }
 const identity=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
@@ -494,6 +573,13 @@ function makeRenderer(){
  const whiteTexture=tex(null),[land,fenceMesh]=splitWorld(world()),I=identity(),cars=trafficColors.map(c=>upload(carMesh(c))),people=trafficColors.map(c=>Array.from({length:4},(_,i)=>upload(personMesh(c,i*TAU/4))));
  let detailTexture=whiteTexture;const detailImage=new Image();detailImage.onload=()=>{detailTexture=tex(detailImage)};detailImage.src='assets/stairwell/materials.webp';
  function sign(label,width,height){const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');x.fillStyle='#192832';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#a5b5b6';x.lineWidth=7;x.strokeRect(5,5,1014,150);x.fillStyle='#e2e4d6';x.font='bold 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(label,512,80,970);const m=mesh();m.quad([-width/2,height/2,0],[width/2,height/2,0],[width/2,-height/2,0],[-width/2,-height/2,0],[1,1,1],6);return {...upload(new Float32Array(m.v)),texture:tex(c)}}
+ // The mission beacons and security drone are small world-space meshes.
+ const missionMeshes=route.map((q,i)=>{const m=mesh(),col=i===1?[.20,.75,1]:i===2?[.35,.95,.56]:[.97,.78,.28],size=i===1?flightRules.scanRange:i===2?72:38;
+  m.ring(0,0,0,size,1.9,col,3);for(let n=0;n<8;n++){const a=n*TAU/8,x=Math.cos(a)*size,z=Math.sin(a)*size;m.box(x,-2,z,1.6,4,1.6,col,3);}return upload(new Float32Array(m.v));});
+ const drone=(()=>{const m=mesh(),body=[.22,.29,.34],edge=[.35,.42,.49],red=[1,.14,.08];
+  m.box(0,-.8,0,6.8,1.7,5.5,body,2);m.box(0,.84,-1,4.0,1.15,3.8,[.12,.25,.35],7);m.box(0,-.2,3.6,1.6,1.0,2.1,body,2);m.box(0,.1,4.7,5.1,.20,.8,edge,2);
+  for(const a of [-1,1]){m.box(a*4.6,.1,0,4,.65,1.2,body,2);m.ring(a*6.2,.56,0,2.8,.34,edge,2);m.box(a*6.2,.64,0,5.0,.13,.35,edge,2);m.box(a*6.2,.6,0,.35,.13,5.0,edge,2);m.box(a*3.1,-.54,-2.75,.65,.27,.12,red,3);}
+  m.box(0,-1.0,0,1.85,.30,1.85,red,3);return upload(new Float32Array(m.v));})();
  const prisonSign=sign('CHICAGO STATE PRISON',5.2,.65),prisonWallSign=sign('CHICAGO STATE PRISON',35,3.25),prisonGateSign=sign('CHICAGO STATE PRISON',17,1.7),hangarSign=sign('PRIVATE AIR TERMINAL',18,1.35);
 
  let models=null,modelsStarted=false;
@@ -522,7 +608,11 @@ function makeRenderer(){
   if(!e.cinematicExterior)ensureModels();
   const height=e.cinematicExterior?g.XscapeSD.renderHeight:canvas.width*244/512;
   if(canvas.height!==height)canvas.height=height;
-  const {eye,forward,h}=view(e),daylight=e.daylight??(e.phase==='roof'?.27:e.phase==='landing'?.62:.53),flash=Math.max(0,Math.sin(e.time*.44-1.6))**90*.9*(1-daylight);gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.uniform1f(gl.getUniformLocation(sky,'flash'),flash);gl.uniform1f(gl.getUniformLocation(sky,'t'),e.time);gl.uniform1f(gl.getUniformLocation(sky,'heading'),e.yaw);gl.uniform1f(gl.getUniformLocation(sky,'daylight'),daylight);gl.drawArrays(gl.TRIANGLES,0,3);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.tex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,detailTexture);gl.uniform1i(u.detailTex,1);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.vp,false,camera(eye,forward,canvas.width/canvas.height));gl.uniform3fv(u.eye,eye);gl.uniform1f(u.flash,flash);gl.uniform1f(u.t,e.time);gl.uniform1f(u.daylight,daylight);let lights=e.lights();gl.uniform3fv(u.spot1,lights[0]);gl.uniform3fv(u.spot2,lights[1]);draw(land,I);for(const a of streetLife(e.time,eye))draw(a.type==='car'?cars[a.style]:people[a.style][a.frame],multiply(translate(a.x,a.y,a.z),rotate(a.yaw,'y')));draw(prisonSign,multiply(translate(0,ROOF+2.94,22.03),rotate(Math.PI,'y')),prisonSign.texture);draw(prisonWallSign,translate(0,28.90,27.42),prisonWallSign.texture);draw(prisonGateSign,translate(0,7.05,65.32),prisonGateSign.texture);draw(hangarSign,translate(-49,9.05,-1722.42),hangarSign.texture);
+  const {eye,forward,h}=view(e),daylight=e.daylight??(e.phase==='roof'?.27:e.phase==='landing'?.48:.40),flash=Math.max(0,Math.sin(e.time*.44-1.6))**90*.9*(1-daylight);gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.uniform1f(gl.getUniformLocation(sky,'flash'),flash);gl.uniform1f(gl.getUniformLocation(sky,'t'),e.time);gl.uniform1f(gl.getUniformLocation(sky,'heading'),e.yaw);gl.uniform1f(gl.getUniformLocation(sky,'daylight'),daylight);gl.drawArrays(gl.TRIANGLES,0,3);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.tex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,detailTexture);gl.uniform1i(u.detailTex,1);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.vp,false,camera(eye,forward,canvas.width/canvas.height));gl.uniform3fv(u.eye,eye);gl.uniform1f(u.flash,flash);gl.uniform1f(u.t,e.time);gl.uniform1f(u.daylight,daylight);let lights=e.lights();gl.uniform3fv(u.spot1,lights[0]);gl.uniform3fv(u.spot2,lights[1]);draw(land,I);for(const a of streetLife(e.time,eye))draw(a.type==='car'?cars[a.style]:people[a.style][a.frame],multiply(translate(a.x,a.y,a.z),rotate(a.yaw,'y')));draw(prisonSign,multiply(translate(0,ROOF+2.94,22.03),rotate(Math.PI,'y')),prisonSign.texture);draw(prisonWallSign,translate(0,28.90,27.42),prisonWallSign.texture);draw(prisonGateSign,translate(0,7.05,65.32),prisonGateSign.texture);draw(hangarSign,translate(-49,9.05,-1722.42),hangarSign.texture);
+  if(e.phase==='flight'&&!e.cinematicExterior){
+   const q=route[e.nav];if(q)draw(missionMeshes[e.nav],translate(...q));
+   const a=e.pursuer;if(a)draw(drone,multiply(translate(a.x,a.y,a.z),rotate(-a.yaw,'y')));
+  }
   if(models&&!e.cinematicExterior){
    for(const part of models[1])draw(part,translate(PAD[0],0,PAD[2]),part.texture);
    const yaw=e.phase==='roof'?0:e.yaw,craft=multiply(translate(...h),multiply(rotate(-yaw,'y'),multiply(rotate(e.bank,'z'),rotate(e.tilt,'x'))));
@@ -545,10 +635,17 @@ function draw(v,e){
  if(e.boarding||e.landed)v.cinematic?.(e.time,24,268);
  v.rect(0,0,512,24,'#0b1420');v.text(String(g.XscapeCampaign?.number(e.index)||e.index+1).padStart(2,'0')+' · '+e.level.title,8,16,14,'#b7d9e3');v.text('LIVES '+e.lives,504,16,13,'#e1e9ed','right');
  if(e.phase!=='roof'){v.text(e.phase==='landing'?'ABOVE PAD '+Math.max(0,e.p.y-PAD[1]).toFixed(1)+' M':'ALT '+Math.round(e.p.y)+' M',8,40,13,'#e2efe9');v.text('SPD '+Math.round(e.speed*3.6)+' KM/H',8,53,13,'#e2efe9');v.text('FUEL '+Math.floor(e.fuel)+'%',504,40,13,'#f3d48b','right');v.rect(427,46,76,4,'#3b454d');v.rect(427,46,76*e.fuel/100,4,'#e7c56e');}
+ if(e.phase==='flight'){
+  const task=flightTasks[Math.min(e.nav,3)],accent=e.nav===1?'#77dcff':e.nav===2?'#8cecac':'#f0ce7e';
+  v.rect(8,63,224,29,'#08101ddd');v.text('MISSION '+(e.nav+1)+'/4 · '+task,13,75,12,accent);
+  for(let i=0;i<4;i++)v.rect(13+i*29,81,25,4,i<e.nav?'#8cecac':i===e.nav?accent:'#344253');
+  if(e.nav===1||e.nav===2){const n=e.nav===1?e.signal:e.evasion;v.rect(8,95,224,25,'#08101ddd');v.text(e.nav===1?'RADIO LINK':'ESCAPE PROGRESS',13,105,11,accent);v.rect(13,111,205,4,'#344253');v.rect(13,111,205*n,4,accent);}
+  if(e.nav===2){const danger=e.lockOn>.55?'#ff665c':'#f3c891';v.rect(395,58,109,33,'#08101ddd');v.text('SECURITY LOCK',499,70,11,danger,'right');v.rect(402,76,97,5,'#3b454d');v.rect(402,76,97*e.lockOn,5,danger);}
+ }
  else if(e.exposure>.02){v.text('EXPOSURE',8,40,12,'#f3c891');v.rect(8,45,75,4,'#3b454d');v.rect(8,45,75*e.exposure,4,'#ee7659')}
  if(!e.boarding&&!e.landed){const q=e.target(),d=sub(q,[e.p.x,e.p.y,e.p.z]),dist=Math.hypot(d[0],d[2]),delta=sub(add(q,[0,e.phase==='roof'?2:0,0]),eye),right=unit(cross(forward,[0,1,0])),up=cross(right,forward),depth=dot(delta,forward),f=122/Math.tan(.63);let x=256,y=146;
   if(depth>0){x+=dot(delta,right)/depth*f;y-=dot(delta,up)/depth*f}else{x+=Math.sin(Math.atan2(d[0],-d[2])-e.yaw)>0?270:-270;}
-  x=clamp(x,35,477);y=clamp(y,70,230);const col='#f0ce7e';v.line(col,x,y-5,x+5,y);v.line(col,x+5,y,x,y+5);v.line(col,x,y+5,x-5,y);v.line(col,x-5,y,x,y-5);v.text((e.phase==='roof'?'HELICOPTER':e.phase==='flight'?'WAYPOINT '+(e.nav+1):'HELIPAD')+' · '+Math.round(dist)+' M',clamp(x,90,422),y-9,11,col,'center');
+  x=clamp(x,35,477);y=clamp(y,70,230);const col=e.phase==='flight'&&(e.nav===1||e.nav===2)?(e.nav===1?'#77dcff':'#8cecac'):'#f0ce7e';v.line(col,x,y-5,x+5,y);v.line(col,x+5,y,x,y+5);v.line(col,x,y+5,x-5,y);v.line(col,x-5,y,x,y-5);v.text((e.phase==='roof'?'HELICOPTER':e.phase==='flight'?['ESCAPE','RADIO','EVADE','AIRFIELD'][Math.min(e.nav,3)]:'HELIPAD')+' · '+Math.round(dist)+' M',clamp(x,90,422),y-9,11,col,'center');
  }
  if(!ready){v.rect(138,128,236,30,'#0a1422e8');v.text('LOADING EXTERIOR MODELS…',256,147,14,'#dae9ec','center')}
  if(e.landed){v.rect(166,99,180,48,'#0a1a22e8');v.text('TOUCHDOWN',256,119,19,'#95e0bd','center');v.text('SAFE LANDING',256,136,12,'#d7e5df','center')}
@@ -556,7 +653,7 @@ function draw(v,e){
 }
 function introExterior(t){
  const timelapse=t>=18,u=clamp(timelapse?(t-18)/6:t/10,0,1),q=u*u*(3-2*u);
- const eye=timelapse?[mix(132,114,q),mix(88,76,q),mix(143,123,q)]:[mix(240,134,q),mix(205,91,q),mix(-630,158,q)],target=timelapse?[0,23,9]:[mix(12,0,q),mix(35,24,q),mix(-445,9,q)],forward=unit(sub(target,eye));
+ const eye=timelapse?[mix(145,101,q),mix(83,48,q),mix(160,131,q)]:[mix(240,151,q),mix(205,86,q),mix(-630,175,q)],target=timelapse?[0,18,28]:[mix(12,0,q),mix(35,20,q),mix(-445,28,q)],forward=unit(sub(target,eye));
  return {time:t,daylight:timelapse?.90*(1-q):.90,cinematicExterior:{eye,forward},yaw:Math.atan2(forward[0],-forward[2]),lights:()=>[[999,0,999],[-999,0,999]]};
 }
 function drawIntro(v,t){

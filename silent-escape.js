@@ -2,7 +2,7 @@
 (function(g){
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2;
-const level={title:'SILENT ESCAPE',setting:'PRISON / SERVICE DUCTS',type:'stealth',theme:'prison',costume:'prison',goal:'Find the guard office through the ventilation ducts.',tip:'W / S crawl; click for mouse look or drag to turn. Arrow keys also turn. Hold X to move quietly. C shows your explored route. E examines objects.',cdGoal:0,need:0,solids:[],pickups:[],fighters:[],canFight:false,music:'silentescape'};
+const level={title:'SILENT ESCAPE',setting:'PRISON / SERVICE DUCTS',type:'stealth',theme:'prison',costume:'prison',goal:'Find the guard office through the ventilation ducts.',tip:'W / S crawl; click for mouse look or drag to turn. Arrow keys also turn. Hold C (or X) to move quietly. M shows your explored route. E examines objects.',cdGoal:0,need:0,solids:[],pickups:[],fighters:[],canFight:false,music:'silentescape'};
 g.XSCAPE_LEVELS.splice(1,0,level);for(const m of g.XSCAPE_MASTERS)m.level++;
 // Fictional maze, not a reconstruction of any actual facility.
 const map=[
@@ -77,14 +77,14 @@ class SilentEscape extends g.Xscape {
   const d=this.duct,turn=Number(!!(k.right||k.strafeRight))-Number(!!(k.left||k.strafeLeft)),move=Number(!!k.up)-Number(!!k.down);
   if(pressed('kick'))this.mapOpen=!this.mapOpen;
   d.a=(d.a+turn*1.95*dt+(k.lookX||0)+TAU)%TAU;
-  const speed=k.punch?.64:1.42,dx=Math.cos(d.a)*move*speed*dt,dy=Math.sin(d.a)*move*speed*dt,ox=d.x,oy=d.y;
+  const quiet=k.crouch||k.punch,speed=quiet?.64:1.42,dx=Math.cos(d.a)*move*speed*dt,dy=Math.sin(d.a)*move*speed*dt,ox=d.x,oy=d.y;
   if(this.empty(d.x+dx,d.y))d.x+=dx;if(this.empty(d.x,d.y+dy))d.y+=dy;
   const amount=Math.hypot(d.x-ox,d.y-oy),moving=amount>1e-5;this.crawl+=amount*8;
   const key=Math.floor(d.x)+','+Math.floor(d.y);this.visited.add(key);
   if(key==='7,3'&&this.checkpointStage===0&&Math.hypot(d.x-7.5,d.y-3.5)<.34){this.checkpointDuct={x:7.5,y:3.5,a:d.a};this.checkpointStage=1;this.notify('CHECKPOINT REACHED');this.emit('stealth-checkpoint');}this.soundDistance+=amount;
-  if(this.soundDistance>.43){this.soundDistance%=.43;this.emit(k.punch?'stealth-crawlquiet':'stealth-crawl');}
+  if(this.soundDistance>.43){this.soundDistance%=.43;this.emit(quiet?'stealth-crawlquiet':'stealth-crawl');}
   const loose=noisy.has(key);
-  this.noise=clamp(this.noise+(moving&&!k.punch?(loose?.39:.205):moving?-.11:-.36)*dt,0,1);
+  this.noise=clamp(this.noise+(moving&&!quiet?(loose?.39:.205):moving?-.11:-.36)*dt,0,1);
   if(this.grace>0){this.grace-=dt;this.noise=Math.min(.35,this.noise)}
   this.warningCooldown=Math.max(0,this.warningCooldown-dt);
   // A warning is a distinct noise incident: a new buildup is required.
@@ -101,7 +101,7 @@ class SilentEscape extends g.Xscape {
    else if(near==='buzzer'){if(!this.observed){this.notify('CHECK THE OFFICE GRATE FIRST.');return}this.mode='buzzer';this.sceneTime=0;this.mapOpen=false;this.noise=0;if(!this.distracted){this.distracted=true;this.emit('stealth-buzzer');}this.notify('SIGNAL SENT · RETURN TO THE OFFICE GRATE');}
    else{this.notify('NOTHING TO USE HERE.');this.emit('mjreject');}
   }
-  this.prompt=near==='office'?'E / USE · LOOK THROUGH THE GRATE':near==='buzzer'?'E / USE · ACTIVATE SERVICE PANEL':this.noise>.72?'STOP · WAIT FOR NOISE TO DROP':loose?'LOOSE METAL · HOLD X TO CRAWL QUIETLY':this.objective().toUpperCase();
+  this.prompt=near==='office'?'E / USE · LOOK THROUGH THE GRATE':near==='buzzer'?'E / USE · ACTIVATE SERVICE PANEL':this.noise>.72?'STOP · WAIT FOR NOISE TO DROP':loose?'LOOSE METAL · HOLD C TO CRAWL QUIETLY':this.objective().toUpperCase();
  }
  enterOffice(preview=false,phone=false){
   this.room=1;this.sceneTime=0;this.mode=preview?'office':'drop';this.p={x:preview?(phone?OfficeWorld.phone.x:1.60):OfficeWorld.drop.x,y:0,z:preview?(phone?OfficeWorld.phone.z:1.95):OfficeWorld.drop.z,vx:0,vy:0,vz:0,h:32,ground:true,face:1};this.yaw=preview?Math.PI/2:0;this.pitch=0;this.approach=null;this.officeStepSound=0;
@@ -120,7 +120,7 @@ class SilentEscape extends g.Xscape {
   const p=this.p,ox=p.x,oz=p.z;
   this.yaw=wrapAngle(this.yaw+((k.right?1:0)-(k.left?1:0))*1.92*dt+(k.lookX||0));
   this.pitch=clamp(this.pitch+(k.lookY||0)+((k.lookUp?1:0)-(k.lookDown?1:0))*1.2*dt,-.83,.72);
-  const f=(k.up?1:0)-(k.down?1:0),s=(k.strafeRight?1:0)-(k.strafeLeft?1:0),n=Math.max(1,Math.hypot(f,s)),speed=k.sprint?4.1:k.punch?1.35:2.45;
+  const f=(k.up?1:0)-(k.down?1:0),s=(k.strafeRight?1:0)-(k.strafeLeft?1:0),n=Math.max(1,Math.hypot(f,s)),speed=k.sprint?4.1:k.crouch||k.punch?1.35:2.45;
   const dx=(Math.sin(this.yaw)*f+Math.cos(this.yaw)*s)*speed*dt/n,dz=(-Math.cos(this.yaw)*f+Math.sin(this.yaw)*s)*speed*dt/n;
   if(!officeBlocked(p.x+dx,p.z,this.called))p.x+=dx;if(!officeBlocked(p.x,p.z+dz,this.called))p.z+=dz;
   p.vx=(p.x-ox)/dt;p.vz=(p.z-oz)/dt;p.vy=0;this.officeWalk+=Math.hypot(p.x-ox,p.z-oz);this.officeStepSound=(this.officeStepSound||0)+Math.hypot(p.x-ox,p.z-oz);

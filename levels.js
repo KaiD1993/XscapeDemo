@@ -47,7 +47,7 @@ const backstageStairs=[...stair(780,12,22,12,260),...stair(1604,12,22,12,116,fal
 const fighter=(id,x,a,b,hp,speed,style='rookie',extra={})=>({id,x,a,b,hp,speed,style,y:260,...extra});
 const combatGate=(x,guards)=>gate(x,0,24,{requires:'combat',guards});
 g.XSCAPE_LEVELS=[
- {title:'LOCKED UP',setting:'CELL BLOCK / NIGHT',type:'platform',theme:'prison',costume:'prison',combat:true,music:'lockedup',goal:"Activate the call light, escape the cell, recover the key and defeat the second guard.",tip:'USE at the call light. X: punch, C: kick. Duck or jump when the guard flashes! Alternate attacks against the heavy guard.',length:1120,spawn:[50,260],exit:[1055,260],need:1,
+ {title:'LOCKED UP',setting:'CELL BLOCK / NIGHT',type:'platform',theme:'prison',costume:'prison',combat:true,music:'lockedup',goal:"Activate the call light, escape the cell, recover the key and defeat the second guard.",tip:'USE at the call light. X: punch, K: kick. Duck or jump when the guard flashes! Alternate attacks against the heavy guard.',length:1120,spawn:[50,260],exit:[1055,260],need:1,
  solids:[floor(0,1120),gate(160,0,24,{requires:'lure'}),gate(480,1,24,{requires:'combat',guards:['cell']}),block(526,220,48,40,'case'),combatGate(923,['warden']),block(969,224,40,36,'case')],pickups:[item(75,237),item(207,237),item(320,237),item(400,237),item(550,199),item(625,237),item(780,237),item(989,201),item(1040,237)],switches:[switchAt(99,'lure','call','CALL LIGHT')],
  fighters:[fighter('cell',190,181,450,5,60,'rookie',{key:true,lure:true}),fighter('warden',760,600,890,5,58,'heavy',{alternate:true})]},
  {title:'PRISON BREAK',setting:'SECURITY WING / NIGHT',type:'platform',theme:'prison',costume:'prison',combat:true,music:'prisonbreak',goal:'Stun the guards and defeat the security chief to reach the next cell block.',tip:'Punch quickly or use longer kicks. Duck flashing attacks. Alternate punch and kick against the chief.',length:1860,spawn:[35,260],checkpoint:[1110,260],exit:[1800,260],need:0,
@@ -109,7 +109,7 @@ let legacy=0;const cdGoals=[4,4,5,4,5,5,12,13,5,6];g.XSCAPE_LEVELS.forEach((l,i)
 // The relay doors each release a patrol after a visible warning.
 const relays=[420,828,1250,1670,2110];
 const hall={title:'CROSS FIRE',setting:'CELL BLOCK / EAST WING',theme:'prison',type:'platform',costume:'prison',music:'crossfire',length:2310,spawn:[34,260],exit:[2250,260],checkpoint:[890,260],need:0,cdGoal:7,canFight:true,relays,
- goal:'Shoot the five glowing locks to escape the corridor.',tip:'X / FIRE shoots a pulse. Jump to hit high locks. Flashing doors release guards. C kicks.',
+ goal:'Shoot the five glowing locks to escape the corridor.',tip:'X / FIRE shoots a pulse. Jump to hit high locks. Flashing doors release guards. K kicks.',
  solids:[floor(0,2310),...relays.map((x,i)=>gate(x,0,24,{requires:'relay',slot:i}))],
  pickups:Array.from({length:15},(_,i)=>item(88+148*i,i%3===1?188:239)),
  hazards:[arc(540,36,3.8,.4),arc(1355,44,3.3,.6),arc(1820,40,3,.12)],
@@ -137,7 +137,7 @@ g.XSCAPE_LEVELS[1].goal='Defeat the guards and chief, then collect the pulse bla
 g.XSCAPE_LEVELS[1].requiresBlaster=true;
 g.XSCAPE_LEVELS[2].goal='Use the blaster to open the five locks and escape the corridor.';
 g.XSCAPE_LEVELS[6].pickups.push({...item(1180,235,'blaster')});
-g.XSCAPE_LEVELS[6].tip+=' Pick up the rooftop pulse blaster. X fires; C kicks.';
+g.XSCAPE_LEVELS[6].tip+=' Pick up the rooftop pulse blaster. X fires; K kicks.';
 
 // Each new route narrows the ledges and increases the moving span.
 g.XSCAPE_MASTERS=[
